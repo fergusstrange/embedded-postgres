@@ -207,3 +207,25 @@ func TestProviderReleaseOnFailure(t *testing.T) {
 		t.Fatalf("release count %d", released)
 	}
 }
+func TestSuperviseIfRequested(t *testing.T) {
+	c := integrationConfig(t)
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Race-built supervisors otherwise sleep one second at exit.
+	t.Setenv("GORACE", "atexit_sleep_ms=0")
+	pg := NewDatabase(c.Supervisor(exe))
+	if err = pg.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if err = pg.Close(); err != nil {
+		t.Fatal(err)
+	}
+	args := os.Args
+	defer func() { os.Args = args }()
+	os.Args = []string{exe, "__command"}
+	if err = pg.Start(); !errors.Is(err, errSupervisorProcess) {
+		t.Fatalf("supervisor process started PostgreSQL: %v", err)
+	}
+}
