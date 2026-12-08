@@ -83,6 +83,9 @@ func (ep *EmbeddedPostgres) StartContext(ctx context.Context) (err error) {
 	if ep.active != nil {
 		return ErrServerAlreadyStarted
 	}
+	if supervisorRequested() {
+		return errSupervisorProcess
+	}
 	c := ep.config
 	if err = validateConfig(c); err != nil {
 		return err

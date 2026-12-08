@@ -45,6 +45,15 @@ build `go build -o /absolute/path/embedded-postgres ./cmd/embedded-postgres` and
 `EP_SUPERVISOR` or `Config.Supervisor`. Offline users must prefetch PostgreSQL and
 provide an already installed supervisor. No system Go compiler is used at runtime.
 
+An application shipped as one executable can supervise itself instead. Call
+`postgres.SuperviseIfRequested()` as the first statement of `main` and select
+the application with `Config.Supervisor(path)`, where `path` comes from
+`os.Executable()`. No companion file or download is needed. The supervisor is a
+new process of that executable: its package `init` functions run there too and
+must not write to stdout or stderr, and signals sent by executable name reach it.
+Race-built executables need `GORACE=atexit_sleep_ms=0`. `RunAs` copies the
+executable into the workspace for the selected user.
+
 On Unix, a root caller must supply `RunAs(User{UID: ..., GID: ...})` for an existing
 non-root OS user. That user needs access to any caller-supplied persistent data or
 workspace parent. The library never creates accounts or changes caller-owned data

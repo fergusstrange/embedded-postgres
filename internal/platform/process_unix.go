@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"os/exec"
+	"os/signal"
 	"syscall"
 )
 
@@ -80,4 +81,5 @@ func Own(path string, id *Identity) error {
 	return nil
 }
 
-func Guard() error { return nil }
+// A disconnected owner must not bypass PostgreSQL cleanup.
+func Guard() error { signal.Ignore(syscall.SIGPIPE); return nil }
